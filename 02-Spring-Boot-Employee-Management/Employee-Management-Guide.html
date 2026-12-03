@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Employee Management — Complete Beginner Guide (Spring Boot 3.5.7)</title>
+  <style>
+    :root { --bg: #f6f8fc; --card: #ffffff; --ink: #172033; --muted: #5b677d; --line: #dce3ef; --brand: #1e4287; --brand-soft: #eef3ff; --code: #0f172a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+    header { background: linear-gradient(125deg, #0f2147, #3157c8); color: #fff; padding: 36px 24px; }
+    header .wrap { max-width: 1080px; margin: 0 auto; }
+    header h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0; color: #dbe7ff; max-width: 780px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .badges span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); padding: 4px 10px; border-radius: 6px; font-size: 12.5px; }
+    main { max-width: 1080px; margin: 24px auto 48px; padding: 0 20px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; margin-bottom: 18px; }
+    h2 { margin-top: 0; color: var(--brand); font-size: 1.35rem; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f2f5fb; color: #364154; }
+    code { background: var(--brand-soft); color: #1b3a78; padding: 2px 5px; border-radius: 4px; font-family: Consolas, Menlo, monospace; font-size: .9em; }
+    pre { background: var(--code); color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-family: Consolas, Menlo, monospace; font-size: 13px; line-height: 1.5; }
+    .note { background: var(--brand-soft); border-left: 4px solid var(--brand); padding: 12px 15px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+    .flow span { background: var(--brand-soft); border: 1px solid #cdd9f8; padding: 7px 11px; border-radius: 8px; font-weight: 600; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Spring Boot Employee Management — Complete Study &amp; Demo Guide</h1>
+    <p>Completed implementation guide for Stage 3 Exercise 2 (Employee Management REST API) extending User Management with date, numeric, collection, regex, and domain business-rule validations.</p>
+    <div class="badges">
+      <span>Java 21</span>
+      <span>Spring Boot 3.5.7</span>
+      <span>Maven Wrapper (3.10.2)</span>
+      <span>Base Path: /api/employees</span>
+      <span>In-Memory ArrayList</span>
+      <span>Swagger UI Enabled</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>1. Project Architecture &amp; Request Flow</h2>
+    <p>The Employee Management API follows the Spring Boot layered architecture with both declarative Bean Validation (on the DTO) and imperative business rules (in the Service):</p>
+    <div class="flow">
+      <span>Swagger / Postman</span> →
+      <span>DispatcherServlet</span> →
+      <span>EmployeeController</span> →
+      <span>EmployeeRequest (@Valid)</span> →
+      <span>EmployeeService</span> →
+      <span>Employee Model (ArrayList)</span>
+    </div>
+    <ul>
+      <li><strong>Controller Layer (<code>EmployeeController</code>):</strong> Exposes 7 REST endpoints under <code>/api/employees</code> including CRUD and department/employment-type filters.</li>
+      <li><strong>Service Layer (<code>EmployeeService</code>):</strong> Enforces allowed values (<code>DEPARTMENTS</code>, <code>GENDERS</code>, <code>TYPES</code>), minimum age (18+ calculated via <code>Period.between</code>), and duplicate email/mobile rejection, then persists in <code>ArrayList&lt;Employee&gt;</code>.</li>
+      <li><strong>Model Layer (<code>Employee</code>):</strong> Plain Java object representing an employee with 16 fields (dates, salary, experience, immutable <code>List&lt;String&gt;</code> skills, PIN code, address).</li>
+      <li><strong>Repository Layer (Stage 3 vs Stage 4):</strong> Per the trainer's Stage 3 guide, there is no database repository in this version; the service manages an in-memory <code>ArrayList</code>. Stage 4 swaps the storage mechanism for Spring Data MongoDB.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Package &amp; Class Reference</h2>
+    <table>
+      <thead>
+        <tr><th>Class / Record</th><th>Package</th><th>Responsibility</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>EmployeeManagementApplication</code></td><td><code>com.training.employeemanagement</code></td><td>Bootstraps Spring Boot via <code>@SpringBootApplication</code>.</td></tr>
+        <tr><td><code>Employee</code></td><td><code>...model</code></td><td>Domain POJO with 16 employee properties; uses <code>List.copyOf(skills)</code> for defensive copying.</td></tr>
+        <tr><td><code>EmployeeRequest</code></td><td><code>...dto</code></td><td>Single validated input DTO shared by Create (<code>POST</code>) and Update (<code>PUT</code>) endpoints.</td></tr>
+        <tr><td><code>EmployeeResponse</code></td><td><code>...dto</code></td><td>Immutable Java <code>record</code> serialized to JSON responses.</td></tr>
+        <tr><td><code>OpenApiConfig</code></td><td><code>...config</code></td><td>Configures Swagger / OpenAPI documentation title, version, and description.</td></tr>
+        <tr><td><code>ResourceNotFoundException</code></td><td><code>...exception</code></td><td>Thrown when an employee ID does not exist (HTTP 404).</td></tr>
+        <tr><td><code>DuplicateEmployeeException</code></td><td><code>...exception</code></td><td>Thrown when email or mobile number is already registered (HTTP 409).</td></tr>
+        <tr><td><code>GlobalExceptionHandler</code></td><td><code>...exception</code></td><td>Centralized <code>@RestControllerAdvice</code> handling 404, 409, 400 (<code>IllegalArgumentException</code> and <code>MethodArgumentNotValidException</code>), and 500 errors.</td></tr>
+        <tr><td><code>EmployeeService</code></td><td><code>...service</code></td><td>Validates business rules, checks email/mobile uniqueness, and manages <code>ArrayList&lt;Employee&gt;</code>.</td></tr>
+        <tr><td><code>EmployeeController</code></td><td><code>...controller</code></td><td>Maps all 7 endpoints under <code>/api/employees</code>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Validation &amp; Business Rules Reference</h2>
+    <table>
+      <thead>
+        <tr><th>Annotation / Rule</th><th>Applied To</th><th>Constraint</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>@NotBlank</code> &amp; <code>@Size(min=2, max=50)</code></td><td><code>firstName</code>, <code>lastName</code></td><td>Non-blank string between 2 and 50 characters.</td></tr>
+        <tr><td><code>@Email</code></td><td><code>email</code></td><td>Valid email syntax; normalized to lowercase in service.</td></tr>
+        <tr><td><code>@Pattern("^[0-9]{10}$")</code></td><td><code>mobileNumber</code></td><td>Exactly 10 numeric digits.</td></tr>
+        <tr><td><code>@NotNull</code> &amp; <code>@Past</code></td><td><code>dateOfBirth</code></td><td>Must be a date strictly in the past (plus service checks age &ge; 18).</td></tr>
+        <tr><td><code>@NotNull</code> &amp; <code>@FutureOrPresent</code></td><td><code>joiningDate</code></td><td>Must be today or a future date.</td></tr>
+        <tr><td><code>@DecimalMin("10000.00")</code></td><td><code>salary</code></td><td>Minimum salary of 10,000.00.</td></tr>
+        <tr><td><code>@Min(0)</code> &amp; <code>@Max(40)</code></td><td><code>experience</code></td><td>Integer between 0 and 40 years.</td></tr>
+        <tr><td><code>@NotEmpty</code> &amp; <code>@Size(max=5)</code></td><td><code>skills</code></td><td>1 to 5 non-blank skill strings.</td></tr>
+        <tr><td><code>@Pattern("^[0-9]{6}$")</code></td><td><code>pinCode</code></td><td>Exactly 6 numeric digits.</td></tr>
+        <tr><td><code>@Size(min=10, max=200)</code></td><td><code>address</code></td><td>10 to 200 characters.</td></tr>
+        <tr><td>Service Enum Sets</td><td><code>department</code>, <code>gender</code>, <code>employmentType</code></td><td>Department in <code>{IT, HR, FINANCE, MARKETING, SALES, OPERATIONS}</code>; Gender in <code>{MALE, FEMALE, OTHER}</code>; Type in <code>{FULL_TIME, PART_TIME, CONTRACT}</code>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. How MongoDB Connects to Spring Boot (Stage 4 Transition)</h2>
+    <p>When transitioning this project from in-memory <code>ArrayList</code> to MongoDB:</p>
+    <ol>
+      <li>Add <code>spring-boot-starter-data-mongodb</code> to <code>pom.xml</code>.</li>
+      <li>Add the MongoDB connection URI to <code>application.properties</code>:
+        <pre>spring.data.mongodb.uri=mongodb://localhost:27017/employee_management</pre>
+      </li>
+      <li>Annotate <code>Employee</code> with <code>@Document(collection = "employees")</code> and <code>@Id</code>, and create <code>EmployeeRepository extends MongoRepository&lt;Employee, String&gt;</code> with query methods like <code>findByDepartmentIgnoreCase</code> and <code>existsByEmailIgnoreCase</code>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>5. How to Build, Run, and Test</h2>
+    <pre>cd "02-Spring-Boot-Employee-Management"
+.\mvnw.cmd clean test
+.\mvnw.cmd spring-boot:run</pre>
+    <div class="note">
+      Swagger UI: <code>http://localhost:8080/swagger-ui/index.html</code> &nbsp;|&nbsp; OpenAPI JSON: <code>http://localhost:8080/v3/api-docs</code>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. REST API Endpoints &amp; Example Payloads</h2>
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Endpoint</th><th>Success Status</th><th>Purpose</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>POST</code></td><td><code>/api/employees</code></td><td><code>201 Created</code></td><td>Register a new employee.</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/employees</code></td><td><code>200 OK</code></td><td>List all employees.</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/employees/{id}</code></td><td><code>200 OK</code></td><td>Get employee by ID (or 404).</td></tr>
+        <tr><td><code>PUT</code></td><td><code>/api/employees/{id}</code></td><td><code>200 OK</code></td><td>Update employee details (or 404/409/400).</td></tr>
+        <tr><td><code>DELETE</code></td><td><code>/api/employees/{id}</code></td><td><code>204 No Content</code></td><td>Delete employee by ID (or 404).</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/employees/department/{department}</code></td><td><code>200 OK</code></td><td>Filter employees by valid department.</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/employees/type/{type}</code></td><td><code>200 OK</code></td><td>Filter employees by employment type.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Sample Request JSON (<code>POST /api/employees</code>)</h3>
+    <pre>{
+  "firstName": "Arun",
+  "lastName": "Kumar",
+  "email": "arun@gmail.com",
+  "mobileNumber": "9876543210",
+  "dateOfBirth": "1998-05-15",
+  "gender": "MALE",
+  "department": "IT",
+  "designation": "Software Developer",
+  "salary": 45000.00,
+  "joiningDate": "2026-12-15",
+  "employmentType": "FULL_TIME",
+  "experience": 3,
+  "skills": ["Java", "Spring Boot", "MongoDB"],
+  "pinCode": "600119",
+  "address": "Sholinganallur, Chennai, Tamil Nadu"
+}</pre>
+  </section>
+
+  <section>
+    <h2>7. How to Demonstrate to Your Trainer</h2>
+    <ol>
+      <li>Run <code>.\mvnw.cmd test</code> to show all 6 automated tests passing (CRUD, filters, duplicate email/mobile, Bean Validation, business rules, and 404).</li>
+      <li>Start the application via <code>.\mvnw.cmd spring-boot:run</code> and open <code>http://localhost:8080/swagger-ui/index.html</code>.</li>
+      <li>Create an employee with <code>POST /api/employees</code> (ensure <code>joiningDate</code> is today or future).</li>
+      <li>Demonstrate <code>GET /api/employees/department/IT</code> and <code>GET /api/employees/type/FULL_TIME</code>.</li>
+      <li>Trigger negative cases: duplicate email/mobile (409), age under 18 (400), invalid department (400), salary &lt; 10000 (400), and unknown ID (404).</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>

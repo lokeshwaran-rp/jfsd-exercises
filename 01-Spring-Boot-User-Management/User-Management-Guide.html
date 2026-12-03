@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>User Management — Complete Beginner Guide (Spring Boot 3.5.7)</title>
+  <style>
+    :root { --bg: #f6f8fc; --card: #ffffff; --ink: #172033; --muted: #5b677d; --line: #dce3ef; --brand: #26498e; --brand-soft: #eef3ff; --code: #0f172a; --ok: #157347; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+    header { background: linear-gradient(125deg, #0f2147, #26498e); color: #fff; padding: 36px 24px; }
+    header .wrap { max-width: 1080px; margin: 0 auto; }
+    header h1 { margin: 0 0 8px; font-size: 2rem; }
+    header p { margin: 0; color: #dbe7ff; max-width: 780px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .badges span { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); padding: 4px 10px; border-radius: 6px; font-size: 12.5px; }
+    main { max-width: 1080px; margin: 24px auto 48px; padding: 0 20px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px 28px; margin-bottom: 18px; }
+    h2 { margin-top: 0; color: var(--brand); font-size: 1.35rem; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    h3 { margin: 18px 0 6px; font-size: 1.05rem; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #f2f5fb; color: #364154; }
+    code { background: var(--brand-soft); color: #1b3a78; padding: 2px 5px; border-radius: 4px; font-family: Consolas, Menlo, monospace; font-size: .9em; }
+    pre { background: var(--code); color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-family: Consolas, Menlo, monospace; font-size: 13px; line-height: 1.5; }
+    .note { background: var(--brand-soft); border-left: 4px solid var(--brand); padding: 12px 15px; border-radius: 0 8px 8px 0; margin: 12px 0; }
+    .flow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+    .flow span { background: var(--brand-soft); border: 1px solid #cdd9f8; padding: 7px 11px; border-radius: 8px; font-weight: 600; font-size: 13.5px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Spring Boot User Management — Complete Study &amp; Demo Guide</h1>
+    <p>Completed implementation guide for Stage 3 Exercise 1 (User Registration &amp; Management REST API) built according to the T.I.M.E. training curriculum.</p>
+    <div class="badges">
+      <span>Java 21</span>
+      <span>Spring Boot 3.5.7</span>
+      <span>Maven Wrapper (3.10.2)</span>
+      <span>Base Path: /api/users</span>
+      <span>In-Memory ArrayList + BCrypt</span>
+      <span>Swagger UI Enabled</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <h2>1. Project Architecture &amp; Request Flow</h2>
+    <p>This project uses a clean layered Spring Boot REST API architecture. Every HTTP request travels through well-defined components so validation, HTTP routing, business logic, and error handling remain cleanly separated:</p>
+    <div class="flow">
+      <span>Client (Swagger / Postman / curl)</span> →
+      <span>DispatcherServlet</span> →
+      <span>UserController</span> →
+      <span>DTO + @Valid</span> →
+      <span>UserService</span> →
+      <span>User Model (ArrayList)</span>
+    </div>
+    <ul>
+      <li><strong>Controller Layer (<code>UserController</code>):</strong> Receives HTTP requests, triggers Bean Validation via <code>@Valid</code>, delegates work to <code>UserService</code>, and returns HTTP status codes with <code>ResponseEntity</code>.</li>
+      <li><strong>Service Layer (<code>UserService</code>):</strong> Owns business rules — normalizes emails, checks duplicate emails, hashes passwords with BCrypt, generates sequential IDs, and converts <code>User</code> entities into safe <code>UserResponse</code> records.</li>
+      <li><strong>Model Layer (<code>User</code>):</strong> Plain Java object (POJO) representing a user record stored inside the in-memory <code>ArrayList&lt;User&gt;</code>.</li>
+      <li><strong>Repository Layer (Stage 3 vs Stage 4):</strong> As specified in the Stage 3 trainer guide, this starter edition intentionally omits a database Repository layer and stores data in <code>ArrayList&lt;User&gt;</code> inside <code>UserService</code> so students master Controller → Service → Collection flow first.</li>
+      <li><strong>Supporting Layers:</strong> <code>dto/</code> (API input/output contracts), <code>config/</code> (BCrypt encoder bean + OpenAPI metadata), and <code>exception/</code> (centralized error responses).</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>2. Package &amp; Class Reference</h2>
+    <table>
+      <thead>
+        <tr><th>Class / Record</th><th>Package</th><th>Responsibility</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>UserRegistrationApplication</code></td><td><code>com.training.userregistration</code></td><td>Entry point with <code>@SpringBootApplication</code>; starts embedded Tomcat on port 8080 and scans subpackages.</td></tr>
+        <tr><td><code>User</code></td><td><code>...model</code></td><td>Internal domain model storing <code>id</code>, <code>firstName</code>, <code>lastName</code>, <code>email</code>, BCrypt-hashed <code>password</code>, and <code>mobileNumber</code>.</td></tr>
+        <tr><td><code>RegisterRequest</code></td><td><code>...dto</code></td><td>Input DTO for registration (<code>POST /register</code>) with <code>@NotBlank</code>, <code>@Size</code>, <code>@Email</code>, and 10-digit <code>@Pattern</code> constraints.</td></tr>
+        <tr><td><code>UpdateUserRequest</code></td><td><code>...dto</code></td><td>Input DTO for profile updates (<code>PUT /{id}</code>); intentionally omits <code>password</code> so profile edits cannot overwrite passwords.</td></tr>
+        <tr><td><code>UserResponse</code></td><td><code>...dto</code></td><td>Immutable Java <code>record</code> returned by all API endpoints; intentionally excludes the password hash.</td></tr>
+        <tr><td><code>PasswordConfig</code></td><td><code>...config</code></td><td>Registers a Spring <code>PasswordEncoder</code> bean using <code>BCryptPasswordEncoder</code>.</td></tr>
+        <tr><td><code>OpenApiConfig</code></td><td><code>...config</code></td><td>Configures Swagger / OpenAPI title, version, and description metadata.</td></tr>
+        <tr><td><code>ResourceNotFoundException</code></td><td><code>...exception</code></td><td>Thrown when a requested user ID does not exist (mapped to HTTP 404).</td></tr>
+        <tr><td><code>DuplicateEmailException</code></td><td><code>...exception</code></td><td>Thrown when an email is already registered (mapped to HTTP 409).</td></tr>
+        <tr><td><code>GlobalExceptionHandler</code></td><td><code>...exception</code></td><td><code>@RestControllerAdvice</code> translating exceptions and <code>MethodArgumentNotValidException</code> into clean JSON error payloads.</td></tr>
+        <tr><td><code>UserService</code></td><td><code>...service</code></td><td>Implements register, list, get-by-id, update, and delete logic over <code>ArrayList&lt;User&gt;</code>.</td></tr>
+        <tr><td><code>UserController</code></td><td><code>...controller</code></td><td>Exposes the 5 REST endpoints under <code>/api/users</code>.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>3. Purpose of Key Annotations</h2>
+    <table>
+      <thead>
+        <tr><th>Annotation</th><th>Where Used</th><th>What It Does</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>@SpringBootApplication</code></td><td><code>UserRegistrationApplication</code></td><td>Combines <code>@Configuration</code>, <code>@EnableAutoConfiguration</code>, and <code>@ComponentScan</code>.</td></tr>
+        <tr><td><code>@RestController</code></td><td><code>UserController</code></td><td>Marks the class as a REST controller whose return values are serialized directly to JSON.</td></tr>
+        <tr><td><code>@RequestMapping("/api/users")</code></td><td><code>UserController</code></td><td>Sets the common URL prefix for all endpoints in the controller.</td></tr>
+        <tr><td><code>@PostMapping</code>, <code>@GetMapping</code>, <code>@PutMapping</code>, <code>@DeleteMapping</code></td><td><code>UserController</code> methods</td><td>Maps HTTP POST, GET, PUT, and DELETE requests to Java methods.</td></tr>
+        <tr><td><code>@Valid</code></td><td>Controller method parameters</td><td>Triggers Jakarta Bean Validation on incoming DTOs before the method executes.</td></tr>
+        <tr><td><code>@RequestBody</code> / <code>@PathVariable</code></td><td>Controller parameters</td><td>Binds JSON body to a DTO or reads dynamic values like <code>/{id}</code> from the URL path.</td></tr>
+        <tr><td><code>@Service</code></td><td><code>UserService</code></td><td>Registers the service class as a Spring Bean in the IoC container.</td></tr>
+        <tr><td><code>@Configuration</code> / <code>@Bean</code></td><td><code>PasswordConfig</code>, <code>OpenApiConfig</code></td><td>Declares configuration classes and registers library objects (like <code>BCryptPasswordEncoder</code>) as Spring Beans.</td></tr>
+        <tr><td><code>@RestControllerAdvice</code> / <code>@ExceptionHandler</code></td><td><code>GlobalExceptionHandler</code></td><td>Intercepts exceptions thrown anywhere in controllers/services and returns consistent JSON error responses.</td></tr>
+        <tr><td><code>@NotBlank</code>, <code>@Email</code>, <code>@Size</code>, <code>@Pattern</code></td><td>DTO fields</td><td>Defines validation constraints checked automatically when <code>@Valid</code> is present.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h2>4. How MongoDB Connects to Spring Boot (Stage 4 Transition)</h2>
+    <p>In Stage 3, <code>UserService</code> stores users in an in-memory <code>ArrayList&lt;User&gt;</code> so data resets whenever the server restarts. When you advance to Stage 4 (MongoDB persistence), only three changes are needed while keeping the Controller and DTOs unchanged:</p>
+    <ol>
+      <li>Add <code>spring-boot-starter-data-mongodb</code> to <code>pom.xml</code>.</li>
+      <li>Configure MongoDB in <code>src/main/resources/application.properties</code>:
+        <pre>spring.data.mongodb.uri=mongodb://localhost:27017/user_management</pre>
+      </li>
+      <li>Annotate the model with <code>@Document(collection = "users")</code> and create a <code>UserRepository extends MongoRepository&lt;User, String&gt;</code> interface injected into <code>UserService</code> instead of <code>ArrayList</code>.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>5. How to Build, Run, and Test</h2>
+    <h3>Build &amp; Run Automated Tests</h3>
+    <pre>cd "01-Spring-Boot-User-Management"
+.\mvnw.cmd clean test</pre>
+    <h3>Start the Application</h3>
+    <pre>.\mvnw.cmd spring-boot:run</pre>
+    <p>Wait until Tomcat starts on port <strong>8080</strong>, then open Swagger UI:</p>
+    <div class="note">
+      Swagger UI: <code>http://localhost:8080/swagger-ui/index.html</code> &nbsp;|&nbsp; OpenAPI JSON: <code>http://localhost:8080/v3/api-docs</code>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. REST API Endpoints &amp; Example Requests / Responses</h2>
+    <table>
+      <thead>
+        <tr><th>Method</th><th>Endpoint</th><th>Success Status</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>POST</code></td><td><code>/api/users/register</code></td><td><code>201 Created</code></td><td>Registers a new user and hashes password with BCrypt.</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/users</code></td><td><code>200 OK</code></td><td>Returns all registered users (passwords excluded).</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/users/{id}</code></td><td><code>200 OK</code></td><td>Returns one user by ID, or <code>404 Not Found</code>.</td></tr>
+        <tr><td><code>PUT</code></td><td><code>/api/users/{id}</code></td><td><code>200 OK</code></td><td>Updates profile fields (<code>firstName</code>, <code>lastName</code>, <code>email</code>, <code>mobileNumber</code>).</td></tr>
+        <tr><td><code>DELETE</code></td><td><code>/api/users/{id}</code></td><td><code>204 No Content</code></td><td>Deletes a user by ID, or <code>404 Not Found</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Example 1: Register User (<code>POST /api/users/register</code>)</h3>
+    <pre>curl -X POST http://localhost:8080/api/users/register ^
+  -H "Content-Type: application/json" ^
+  -d "{\"firstName\":\"Arun\",\"lastName\":\"Kumar\",\"email\":\"arun@example.com\",\"password\":\"StrongPass123\",\"mobileNumber\":\"9876543210\"}"</pre>
+    <p><strong>Response (201 Created):</strong></p>
+    <pre>{
+  "id": 1,
+  "firstName": "Arun",
+  "lastName": "Kumar",
+  "email": "arun@example.com",
+  "mobileNumber": "9876543210"
+}</pre>
+
+    <h3>Example 2: Update User (<code>PUT /api/users/1</code>)</h3>
+    <pre>{
+  "firstName": "Arun Raj",
+  "lastName": "Kumar",
+  "email": "arun@example.com",
+  "mobileNumber": "9876543210"
+}</pre>
+
+    <h3>Negative Test Cases</h3>
+    <ul>
+      <li>Registering the same email twice (case-insensitive) → <code>409 Conflict</code></li>
+      <li>Invalid email, blank name, password &lt; 8 chars, or non-10-digit mobile → <code>400 Bad Request</code></li>
+      <li>Get / Update / Delete with non-existent ID → <code>404 Not Found</code></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>7. How to Demonstrate to Your Trainer</h2>
+    <ol>
+      <li>Run <code>.\mvnw.cmd test</code> to show all 5 automated JUnit/MockMvc integration tests passing.</li>
+      <li>Run <code>.\mvnw.cmd spring-boot:run</code> and point out Tomcat listening on port 8080.</li>
+      <li>Open <code>http://localhost:8080/swagger-ui/index.html</code> in your browser.</li>
+      <li>Execute <code>POST /api/users/register</code> and highlight that the returned JSON has <code>id: 1</code> and <strong>does not return the password</strong>.</li>
+      <li>Execute <code>POST /api/users/register</code> again with the same email to demonstrate <code>409 Conflict</code> from <code>DuplicateEmailException</code>.</li>
+      <li>Test <code>GET /api/users</code>, <code>GET /api/users/1</code>, <code>PUT /api/users/1</code>, and <code>DELETE /api/users/1</code> followed by <code>GET /api/users/1</code> (404).</li>
+    </ol>
+  </section>
+</main>
+</body>
+</html>
