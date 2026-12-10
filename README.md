@@ -17,13 +17,20 @@ Java FSD Exercise/
 │   │   ├── main/
 │   │   └── test/
 │   └── User-Management-Guide.html
-└── 02-Spring-Boot-Employee-Management/
+├── 02-Spring-Boot-Employee-Management/
+│   ├── pom.xml
+│   ├── mvnw / mvnw.cmd
+│   ├── src/
+│   │   ├── main/
+│   │   └── test/
+│   └── Employee-Management-Guide.html
+└── 03-Spring-Boot-Approval-Workflow/
     ├── pom.xml
     ├── mvnw / mvnw.cmd
     ├── src/
     │   ├── main/
     │   └── test/
-    └── Employee-Management-Guide.html
+    └── Approval-Workflow-Guide.html
 ```
 
 ## Quick Start
@@ -53,3 +60,14 @@ cd 02-Spring-Boot-Employee-Management
 - MongoDB Database: `mongodb://localhost:27017/employee_management` (collection: `employees`)
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - Base Path: `/api/employees`
+
+### 4. Approval Workflow API (`03-Spring-Boot-Approval-Workflow`) — Two MongoDB Collections
+```powershell
+cd 03-Spring-Boot-Approval-Workflow
+.\mvnw.cmd test
+.\mvnw.cmd spring-boot:run
+```
+- MongoDB Database: `mongodb://localhost:27017/approval_flow_db` (two collections only: `users`, `requests`)
+- Sample Extended JSON files: `src/main/resources/sample-data/users.json` (7 docs) and `src/main/resources/sample-data/requests.json` (13 docs) — auto-seeded if collections are empty
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- Base Paths: `/api/users`, `/api/requests`
