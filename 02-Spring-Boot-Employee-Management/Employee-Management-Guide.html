@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Employee Management — Complete Beginner Guide (Spring Boot 3.5.7)</title>
+  <title>Employee Management — Complete Beginner Guide (Spring Boot 3.5.7 + MongoDB)</title>
   <style>
     :root { --bg: #f6f8fc; --card: #ffffff; --ink: #172033; --muted: #5b677d; --line: #dce3ef; --brand: #1e4287; --brand-soft: #eef3ff; --code: #0f172a; }
     * { box-sizing: border-box; }
@@ -32,13 +32,12 @@
 <header>
   <div class="wrap">
     <h1>Spring Boot Employee Management — Complete Study &amp; Demo Guide</h1>
-    <p>Completed implementation guide for Stage 3 Exercise 2 (Employee Management REST API) extending User Management with date, numeric, collection, regex, and domain business-rule validations.</p>
+    <p>Completed implementation guide for the Employee Management REST API backed by Spring Data MongoDB, featuring declarative Bean Validation and service-layer business rules.</p>
     <div class="badges">
       <span>Java 21</span>
       <span>Spring Boot 3.5.7</span>
-      <span>Maven Wrapper (3.10.2)</span>
+      <span>Spring Data MongoDB</span>
       <span>Base Path: /api/employees</span>
-      <span>In-Memory ArrayList</span>
       <span>Swagger UI Enabled</span>
     </div>
   </div>
@@ -47,20 +46,21 @@
 <main>
   <section>
     <h2>1. Project Architecture &amp; Request Flow</h2>
-    <p>The Employee Management API follows the Spring Boot layered architecture with both declarative Bean Validation (on the DTO) and imperative business rules (in the Service):</p>
+    <p>The Employee Management API implements the layered Spring Boot + MongoDB architecture:</p>
     <div class="flow">
       <span>Swagger / Postman</span> →
       <span>DispatcherServlet</span> →
       <span>EmployeeController</span> →
       <span>EmployeeRequest (@Valid)</span> →
       <span>EmployeeService</span> →
-      <span>Employee Model (ArrayList)</span>
+      <span>EmployeeRepository</span> →
+      <span>MongoDB (employees)</span>
     </div>
     <ul>
       <li><strong>Controller Layer (<code>EmployeeController</code>):</strong> Exposes 7 REST endpoints under <code>/api/employees</code> including CRUD and department/employment-type filters.</li>
-      <li><strong>Service Layer (<code>EmployeeService</code>):</strong> Enforces allowed values (<code>DEPARTMENTS</code>, <code>GENDERS</code>, <code>TYPES</code>), minimum age (18+ calculated via <code>Period.between</code>), and duplicate email/mobile rejection, then persists in <code>ArrayList&lt;Employee&gt;</code>.</li>
-      <li><strong>Model Layer (<code>Employee</code>):</strong> Plain Java object representing an employee with 16 fields (dates, salary, experience, immutable <code>List&lt;String&gt;</code> skills, PIN code, address).</li>
-      <li><strong>Repository Layer (Stage 3 vs Stage 4):</strong> Per the trainer's Stage 3 guide, there is no database repository in this version; the service manages an in-memory <code>ArrayList</code>. Stage 4 swaps the storage mechanism for Spring Data MongoDB.</li>
+      <li><strong>Service Layer (<code>EmployeeService</code>):</strong> Enforces allowed values (<code>DEPARTMENTS</code>, <code>GENDERS</code>, <code>TYPES</code>), minimum age (18+ via <code>Period.between</code>), and duplicate email/mobile checks, then persists via <code>EmployeeRepository</code>.</li>
+      <li><strong>Repository Layer (<code>EmployeeRepository</code>):</strong> Extends <code>MongoRepository&lt;Employee, String&gt;</code> with derived queries <code>findByEmailIgnoreCase</code>, <code>findByMobileNumber</code>, <code>findByDepartmentIgnoreCase</code>, and <code>findByEmploymentTypeIgnoreCase</code>.</li>
+      <li><strong>Model Layer (<code>Employee</code>):</strong> Annotated with <code>@Document(collection = "employees")</code>, <code>@Id</code> on <code>employeeId</code>, and unique indexes on <code>email</code> and <code>mobileNumber</code>.</li>
     </ul>
   </section>
 
@@ -68,18 +68,19 @@
     <h2>2. Package &amp; Class Reference</h2>
     <table>
       <thead>
-        <tr><th>Class / Record</th><th>Package</th><th>Responsibility</th></tr>
+        <tr><th>Class / Interface / Record</th><th>Package</th><th>Responsibility</th></tr>
       </thead>
       <tbody>
         <tr><td><code>EmployeeManagementApplication</code></td><td><code>com.training.employeemanagement</code></td><td>Bootstraps Spring Boot via <code>@SpringBootApplication</code>.</td></tr>
-        <tr><td><code>Employee</code></td><td><code>...model</code></td><td>Domain POJO with 16 employee properties; uses <code>List.copyOf(skills)</code> for defensive copying.</td></tr>
+        <tr><td><code>Employee</code></td><td><code>...model</code></td><td>MongoDB document mapped to <code>employees</code> with <code>@Id</code>, unique <code>email</code> &amp; <code>mobileNumber</code> indexes, and 16 employee properties.</td></tr>
+        <tr><td><code>EmployeeRepository</code></td><td><code>...repository</code></td><td>Spring Data <code>MongoRepository&lt;Employee, String&gt;</code> providing CRUD and department/type queries.</td></tr>
         <tr><td><code>EmployeeRequest</code></td><td><code>...dto</code></td><td>Single validated input DTO shared by Create (<code>POST</code>) and Update (<code>PUT</code>) endpoints.</td></tr>
         <tr><td><code>EmployeeResponse</code></td><td><code>...dto</code></td><td>Immutable Java <code>record</code> serialized to JSON responses.</td></tr>
         <tr><td><code>OpenApiConfig</code></td><td><code>...config</code></td><td>Configures Swagger / OpenAPI documentation title, version, and description.</td></tr>
         <tr><td><code>ResourceNotFoundException</code></td><td><code>...exception</code></td><td>Thrown when an employee ID does not exist (HTTP 404).</td></tr>
         <tr><td><code>DuplicateEmployeeException</code></td><td><code>...exception</code></td><td>Thrown when email or mobile number is already registered (HTTP 409).</td></tr>
-        <tr><td><code>GlobalExceptionHandler</code></td><td><code>...exception</code></td><td>Centralized <code>@RestControllerAdvice</code> handling 404, 409, 400 (<code>IllegalArgumentException</code> and <code>MethodArgumentNotValidException</code>), and 500 errors.</td></tr>
-        <tr><td><code>EmployeeService</code></td><td><code>...service</code></td><td>Validates business rules, checks email/mobile uniqueness, and manages <code>ArrayList&lt;Employee&gt;</code>.</td></tr>
+        <tr><td><code>GlobalExceptionHandler</code></td><td><code>...exception</code></td><td>Centralized <code>@RestControllerAdvice</code> handling 404, 409 (<code>DuplicateEmployeeException</code> and MongoDB <code>DuplicateKeyException</code>), 400, and 500 errors.</td></tr>
+        <tr><td><code>EmployeeService</code></td><td><code>...service</code></td><td>Validates business rules, checks uniqueness, and delegates persistence to <code>EmployeeRepository</code>.</td></tr>
         <tr><td><code>EmployeeController</code></td><td><code>...controller</code></td><td>Maps all 7 endpoints under <code>/api/employees</code>.</td></tr>
       </tbody>
     </table>
@@ -108,19 +109,22 @@
   </section>
 
   <section>
-    <h2>4. How MongoDB Connects to Spring Boot (Stage 4 Transition)</h2>
-    <p>When transitioning this project from in-memory <code>ArrayList</code> to MongoDB:</p>
-    <ol>
-      <li>Add <code>spring-boot-starter-data-mongodb</code> to <code>pom.xml</code>.</li>
-      <li>Add the MongoDB connection URI to <code>application.properties</code>:
-        <pre>spring.data.mongodb.uri=mongodb://localhost:27017/employee_management</pre>
-      </li>
-      <li>Annotate <code>Employee</code> with <code>@Document(collection = "employees")</code> and <code>@Id</code>, and create <code>EmployeeRepository extends MongoRepository&lt;Employee, String&gt;</code> with query methods like <code>findByDepartmentIgnoreCase</code> and <code>existsByEmailIgnoreCase</code>.</li>
-    </ol>
+    <h2>4. How MongoDB Connects to Spring Boot</h2>
+    <p>Configured in <code>src/main/resources/application.properties</code>:</p>
+    <pre>spring.application.name=employee-management
+server.port=8080
+spring.data.mongodb.uri=mongodb://localhost:27017/employee_management
+spring.data.mongodb.auto-index-creation=true</pre>
+    <ul>
+      <li>Connects to database <code>employee_management</code> on <code>localhost:27017</code> using <code>spring-boot-starter-data-mongodb</code>.</li>
+      <li>Unique indexes are auto-created on <code>email</code> and <code>mobileNumber</code>.</li>
+      <li>Automated tests use <code>src/test/resources/application.properties</code> pointing to <code>employee_management_test</code> so test runs stay isolated.</li>
+    </ul>
   </section>
 
   <section>
     <h2>5. How to Build, Run, and Test</h2>
+    <p>Ensure the local <strong>MongoDB Server</strong> service is running on port <code>27017</code>.</p>
     <pre>cd "02-Spring-Boot-Employee-Management"
 .\mvnw.cmd clean test
 .\mvnw.cmd spring-boot:run</pre>
@@ -136,13 +140,13 @@
         <tr><th>Method</th><th>Endpoint</th><th>Success Status</th><th>Purpose</th></tr>
       </thead>
       <tbody>
-        <tr><td><code>POST</code></td><td><code>/api/employees</code></td><td><code>201 Created</code></td><td>Register a new employee.</td></tr>
-        <tr><td><code>GET</code></td><td><code>/api/employees</code></td><td><code>200 OK</code></td><td>List all employees.</td></tr>
-        <tr><td><code>GET</code></td><td><code>/api/employees/{id}</code></td><td><code>200 OK</code></td><td>Get employee by ID (or 404).</td></tr>
-        <tr><td><code>PUT</code></td><td><code>/api/employees/{id}</code></td><td><code>200 OK</code></td><td>Update employee details (or 404/409/400).</td></tr>
-        <tr><td><code>DELETE</code></td><td><code>/api/employees/{id}</code></td><td><code>204 No Content</code></td><td>Delete employee by ID (or 404).</td></tr>
-        <tr><td><code>GET</code></td><td><code>/api/employees/department/{department}</code></td><td><code>200 OK</code></td><td>Filter employees by valid department.</td></tr>
-        <tr><td><code>GET</code></td><td><code>/api/employees/type/{type}</code></td><td><code>200 OK</code></td><td>Filter employees by employment type.</td></tr>
+        <tr><td><code>POST</code></td><td><code>/api/employees</code></td><td><code>201 Created</code></td><td>Persist a new employee in MongoDB.</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/employees</code></td><td><code>200 OK</code></td><td>List all employees from MongoDB.</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/employees/{id}</code></td><td><code>200 OK</code></td><td>Get employee by MongoDB ID (or 404).</td></tr>
+        <tr><td><code>PUT</code></td><td><code>/api/employees/{id}</code></td><td><code>200 OK</code></td><td>Update employee details in MongoDB (or 404/409/400).</td></tr>
+        <tr><td><code>DELETE</code></td><td><code>/api/employees/{id}</code></td><td><code>204 No Content</code></td><td>Delete employee from MongoDB by ID (or 404).</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/employees/department/{department}</code></td><td><code>200 OK</code></td><td>Query employees by valid department.</td></tr>
+        <tr><td><code>GET</code></td><td><code>/api/employees/type/{type}</code></td><td><code>200 OK</code></td><td>Query employees by employment type.</td></tr>
       </tbody>
     </table>
 
@@ -169,11 +173,11 @@
   <section>
     <h2>7. How to Demonstrate to Your Trainer</h2>
     <ol>
-      <li>Run <code>.\mvnw.cmd test</code> to show all 6 automated tests passing (CRUD, filters, duplicate email/mobile, Bean Validation, business rules, and 404).</li>
+      <li>Verify MongoDB is running and open <strong>MongoDB Compass</strong> connected to <code>mongodb://localhost:27017</code>.</li>
+      <li>Run <code>.\mvnw.cmd test</code> to show all 6 integration tests passing against MongoDB.</li>
       <li>Start the application via <code>.\mvnw.cmd spring-boot:run</code> and open <code>http://localhost:8080/swagger-ui/index.html</code>.</li>
-      <li>Create an employee with <code>POST /api/employees</code> (ensure <code>joiningDate</code> is today or future).</li>
-      <li>Demonstrate <code>GET /api/employees/department/IT</code> and <code>GET /api/employees/type/FULL_TIME</code>.</li>
-      <li>Trigger negative cases: duplicate email/mobile (409), age under 18 (400), invalid department (400), salary &lt; 10000 (400), and unknown ID (404).</li>
+      <li>Create an employee with <code>POST /api/employees</code> and verify the persisted document in Compass under <code>employee_management.employees</code>.</li>
+      <li>Demonstrate <code>GET /api/employees/department/IT</code>, <code>GET /api/employees/type/FULL_TIME</code>, and negative cases (409 duplicate, 400 validation/age/department, 404 missing ID).</li>
     </ol>
   </section>
 </main>

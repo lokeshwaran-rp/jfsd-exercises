@@ -1,5 +1,6 @@
 package com.training.userregistration.exception;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -21,6 +22,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateEmailException.class)
     public ResponseEntity<Map<String, Object>> handleDuplicate(DuplicateEmailException ex) {
         return buildError(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResponseEntity<Map<String, Object>> handleMongoDuplicateKey(DuplicateKeyException ex) {
+        return buildError(HttpStatus.CONFLICT, "An account with this email already exists");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

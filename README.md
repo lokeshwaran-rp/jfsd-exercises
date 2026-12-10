@@ -1,6 +1,6 @@
 # Java Full Stack Development — Stage 2 & Stage 3 Exercises
 
-Completed submission for Stage 2 (MongoDB) and Stage 3 (Spring Boot Foundations) based on the training repository (`sist-springboot-28`).
+Completed submission for Stage 2 (MongoDB) and Stage 3 (Spring Boot Foundations + MongoDB Integration) based on the training repository (`sist-springboot-28`).
 
 ## Repository Structure
 
@@ -28,24 +28,28 @@ Java FSD Exercise/
 
 ## Quick Start
 
+> Ensure local **MongoDB Server** is running on `mongodb://localhost:27017`.
+
 ### 1. MongoDB Exercises (`00-MongoDB-Exercises/MongoDB-Exercises.md`)
 - Covers **Approval Workflow** (`practice.md` E1–E15) and **Bank Database** (`MongoDB_Practice_Guide.pdf` CRUD Q8–Q31, Aggregations 1–8, Indexing Q32–Q47).
 - Verified against local **MongoDB 9.0.8** (`127.0.0.1:27017`).
 
-### 2. User Management API (`01-Spring-Boot-User-Management`)
+### 2. User Management API (`01-Spring-Boot-User-Management`) — Spring Data MongoDB
 ```powershell
 cd 01-Spring-Boot-User-Management
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
+- MongoDB Database: `mongodb://localhost:27017/user_management` (collection: `users`)
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - Base Path: `/api/users`
 
-### 3. Employee Management API (`02-Spring-Boot-Employee-Management`)
+### 3. Employee Management API (`02-Spring-Boot-Employee-Management`) — Spring Data MongoDB
 ```powershell
 cd 02-Spring-Boot-Employee-Management
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
+- MongoDB Database: `mongodb://localhost:27017/employee_management` (collection: `employees`)
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - Base Path: `/api/employees`

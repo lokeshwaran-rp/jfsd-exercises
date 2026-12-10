@@ -1,5 +1,6 @@
 package com.training.employeemanagement.exception;
 
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -20,6 +21,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(DuplicateEmployeeException.class)
     public ResponseEntity<Map<String, Object>> duplicate(DuplicateEmployeeException ex) {
         return build(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateKeyException.class)
+    public ResponseEntity<Map<String, Object>> mongoDuplicateKey(DuplicateKeyException ex) {
+        return build(HttpStatus.CONFLICT, "Email or mobile number is already registered");
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

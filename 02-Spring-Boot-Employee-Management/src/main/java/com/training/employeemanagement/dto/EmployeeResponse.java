@@ -4,7 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record EmployeeResponse(
-        Integer employeeId,
+        String employeeId,
         String firstName,
         String lastName,
         String email,

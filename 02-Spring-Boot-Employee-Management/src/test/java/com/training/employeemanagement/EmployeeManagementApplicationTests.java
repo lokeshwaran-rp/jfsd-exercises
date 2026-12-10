@@ -1,19 +1,23 @@
 package com.training.employeemanagement;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.training.employeemanagement.dto.EmployeeRequest;
+import com.training.employeemanagement.repository.EmployeeRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.notNullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -23,7 +27,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
 class EmployeeManagementApplicationTests {
 
     @Autowired
@@ -31,6 +34,14 @@ class EmployeeManagementApplicationTests {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private EmployeeRepository employeeRepository;
+
+    @BeforeEach
+    void cleanDatabase() {
+        employeeRepository.deleteAll();
+    }
 
     private EmployeeRequest validEmployee(String email, String mobile) {
         EmployeeRequest req = new EmployeeRequest();
@@ -58,14 +69,18 @@ class EmployeeManagementApplicationTests {
 
     @Test
     void fullEmployeeCrudAndFilterLifecycle_succeeds() throws Exception {
-        // 1. Create -> 201 Created
-        mockMvc.perform(post("/api/employees")
+        // 1. Create -> 201 Created with MongoDB ObjectId
+        MvcResult createResult = mockMvc.perform(post("/api/employees")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(validEmployee("arun@gmail.com", "9876543210"))))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.employeeId").value(1))
+                .andExpect(jsonPath("$.employeeId", notNullValue()))
                 .andExpect(jsonPath("$.department").value("IT"))
-                .andExpect(jsonPath("$.employmentType").value("FULL_TIME"));
+                .andExpect(jsonPath("$.employmentType").value("FULL_TIME"))
+                .andReturn();
+
+        JsonNode createdJson = objectMapper.readTree(createResult.getResponse().getContentAsString());
+        String empId = createdJson.get("employeeId").asText();
 
         // 2. Get all -> 200 OK
         mockMvc.perform(get("/api/employees"))
@@ -73,7 +88,7 @@ class EmployeeManagementApplicationTests {
                 .andExpect(jsonPath("$", hasSize(1)));
 
         // 3. Get by ID -> 200 OK
-        mockMvc.perform(get("/api/employees/1"))
+        mockMvc.perform(get("/api/employees/" + empId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.email").value("arun@gmail.com"));
 
@@ -91,7 +106,7 @@ class EmployeeManagementApplicationTests {
         updated.setDesignation("Senior Developer");
         updated.setSalary(60000.00);
 
-        mockMvc.perform(put("/api/employees/1")
+        mockMvc.perform(put("/api/employees/" + empId)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
@@ -99,10 +114,10 @@ class EmployeeManagementApplicationTests {
                 .andExpect(jsonPath("$.salary").value(60000.0));
 
         // 6. Delete -> 204 No Content, then 404 Not Found
-        mockMvc.perform(delete("/api/employees/1"))
+        mockMvc.perform(delete("/api/employees/" + empId))
                 .andExpect(status().isNoContent());
 
-        mockMvc.perform(get("/api/employees/1"))
+        mockMvc.perform(get("/api/employees/" + empId))
                 .andExpect(status().isNotFound());
     }
 
@@ -188,7 +203,7 @@ class EmployeeManagementApplicationTests {
 
     @Test
     void unknownId_returnsNotFound404() throws Exception {
-        mockMvc.perform(get("/api/employees/999"))
+        mockMvc.perform(get("/api/employees/6744b0a1f1a2b3c4d5e6f999"))
                 .andExpect(status().isNotFound());
     }
 }
