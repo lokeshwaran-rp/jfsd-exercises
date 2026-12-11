@@ -1,0 +1,169 @@
+=== SelfCheck ===
+============================================================
+CHENNAI RIDE APP — SELF CHECK SUITE
+============================================================
+PASS | 01 | Money.of("10.005") -> Rs 10.01
+PASS | 02 | Money.of(10).minus(Money.of(20)) -> IllegalArgumentException
+PASS | 03 | new Bike("KA-01-AB-1234", "Splendor") -> IllegalArgumentException
+PASS | 04 | Bike, 1 km, 3 min -> minimum fare Rs 25.00
+PASS | 05 | Worked Example 1 -> Subtotal Rs 227.50, GST Rs 11.38, Total Rs 238.88
+PASS | 06 | Worked Example 2 -> Trip Rs 194.52, Subtotal Rs 169.52, GST Rs 8.48, Total Rs 178.00
+PASS | 07 | Surge: peak, hotspot, 4 open requests, 2 free captains -> 1.8
+PASS | 08 | Surge with 0 free captains at 3 PM -> 1.5
+PASS | 09 | Booking with an active ride -> ActiveRideExistsException
+PASS | 10 | 4 passengers on an Auto -> InvalidBookingException
+PASS | 11 | Calling start() while CAPTAIN_ASSIGNED -> InvalidRideStatusException
+PASS | 12 | Cancelling an IN_PROGRESS ride -> InvalidRideStatusException
+PASS | 13 | Captain on a ride calls goOffline() -> CaptainBusyException
+PASS | 14 | Changing destination twice -> second call throws
+PASS | 15 | Paying a COMPLETED ride again -> InvalidRideStatusException
+PASS | 16 | Third wrong OTP -> CANCELLED with OTP_FAILED, fee Rs 0
+PASS | 17 | Customer cancels within 2 min -> Fee Rs 0
+PASS | 18 | Rating a cancelled ride -> InvalidRideStatusException
+PASS | 19 | Wallet Rs 50, fare Rs 238.88 -> InsufficientWalletBalanceException, balance still Rs 50
+PASS | 20 | Captain with Rs 540 dues on a cash ride -> Not eligible
+PASS | 21 | SmsNotifier.handles(RIDE_STARTED) -> false
+PASS | 22 | Another customer asks for the OTP -> IllegalArgumentException
+PASS | 23 | getRideHistory().add(...) -> UnsupportedOperationException
+PASS | 24 | Two Money.of(20) objects equals is true
+PASS | 25 | End of the day EarningsService.isBalanced() is true
+PASS | 26 | Worked Example 3 cash split (115.62, 20.00, commission 33.90, dues 62.38, balanced)
+PASS | 27 | Location equality ignores name label
+PASS | 28 | Drop outside Chennai Metro -> OutOfServiceAreaException
+------------------------------------------------------------
+SELFCHECK RESULT: 28 / 28 PASSED (0 FAILED)
+
+=== ChennaiRideApp ===
+============================================================
+CHENNAI RIDE APP — SIMULATED WORKING DAY (2026-12-11)
+============================================================
+
+--- 1. Fare Estimates: Egmore -> Tambaram at 09:10 ---
+  Bike         | 24.00 km | 52 min | surge 1.4x | est ₹236.64 (incl. GST ₹11.27)
+  Auto         | 24.00 km | 66 min | surge 1.4x | est ₹521.79 (incl. GST ₹24.85)
+  Cab Economy  | 24.00 km | 45 min | surge 1.4x | est ₹666.57 (incl. GST ₹31.74)
+  Cab Premium  | 24.00 km | 45 min | surge 1.4x | est ₹955.40 (incl. GST ₹45.50)
+
+--- 2. Happy Path: Cab Economy Egmore -> Tambaram (Wallet) ---
+  Skipped CAP-2001 (Senthil Bike): vehicle BIKE != CAB_ECONOMY
+  Skipped CAP-2002 (Mani Bike): vehicle BIKE != CAB_ECONOMY
+  Skipped CAP-2003 (Murugan Auto): vehicle AUTO != CAB_ECONOMY
+  Skipped CAP-2004 (Velu Auto): vehicle AUTO != CAB_ECONOMY
+  Skipped CAP-2007 (Bala CabEco KYC): KYC pending
+  Skipped CAP-2008 (Vikram CabPrem): vehicle CAB_PREMIUM != CAB_ECONOMY
+  Skipped CAP-2009 (Ajith CabPrem): vehicle CAB_PREMIUM != CAB_ECONOMY
+  Offered CAP-2005 (Ramesh CabEco Short, 0.00 km away) -> REJECTED (trip 24.0 km > max 8.0 km)
+  Offered CAP-2006 (Suresh CabEco, 1.50 km away) -> ACCEPTED (ETA 09:13, 3 min)
+Timeline for RIDE-5001:
+  2026-12-11T09:10 | REQUESTED | Ride requested (Egmore -> Tambaram, Cab Economy)
+  2026-12-11T09:10 | CAPTAIN_ASSIGNED | Assigned to captain Suresh CabEco (CAP-2006), ETA 09:13
+  2026-12-11T09:13 | CAPTAIN_ARRIVED | Captain arrived at pickup Egmore
+  2026-12-11T09:15 | IN_PROGRESS | OTP verified; trip started (wait=2 min, ETA 10:00)
+  2026-12-11T10:00 | IN_PROGRESS | Reached drop location Tambaram
+  2026-12-11T10:00 | COMPLETED | Payment WALLET succeeded (₹666.57) -> COMPLETED
+Receipt:
+  Distance / Time   : 24.00 km, 45 min (wait 2 min, surge 1.4x)
+  Fare before surge : ₹453.45
+  Waiting charge    : ₹0.00
+  Surge charge      : ₹181.38
+  Night charge      : ₹0.00
+  Trip fare         : ₹634.83
+  Subtotal          : ₹634.83
+  GST (5%)          : ₹31.74
+  TOTAL             : ₹666.57
+
+--- 3. Captain Rejection & Next Match ---
+  Skipped CAP-2001 (Senthil Bike): vehicle BIKE != CAB_ECONOMY
+  Skipped CAP-2002 (Mani Bike): vehicle BIKE != CAB_ECONOMY
+  Skipped CAP-2003 (Murugan Auto): vehicle AUTO != CAB_ECONOMY
+  Skipped CAP-2004 (Velu Auto): vehicle AUTO != CAB_ECONOMY
+  Skipped CAP-2007 (Bala CabEco KYC): KYC pending
+  Skipped CAP-2008 (Vikram CabPrem): vehicle CAB_PREMIUM != CAB_ECONOMY
+  Skipped CAP-2009 (Ajith CabPrem): vehicle CAB_PREMIUM != CAB_ECONOMY
+  Offered CAP-2005 (Ramesh CabEco Short, 0.00 km away) -> REJECTED (trip 13.1 km > max 8.0 km)
+  Offered CAP-2006 (Suresh CabEco, 4.54 km away) -> ACCEPTED (ETA 10:25, 15 min)
+Completed after rejection fallback: RIDE-5002 total=₹398.85
+
+--- 4. Late Cancellation & Fee Carry-Forward ---
+Divya cancelled RIDE-5003 after 4 min -> fee=₹20.00
+Divya next ride RIDE-5004 included previous fee=₹20.00, total=₹64.79
+
+--- 5. Customer No-Show & Fee Carry-Forward ---
+No-show recorded on RIDE-5005 -> fee=₹30.00 (carried on Karthik: ₹30.00)
+
+--- 6. OTP Retries & 3-Strike Auto-Cancel ---
+Attempt 1 failed: Invalid OTP — 2 attempts left
+Attempt 2 failed: Invalid OTP — 1 attempts left
+OTP succeeded on 3rd try for RIDE-5006
+Separate ride attempt 1: Invalid OTP — 2 attempts left
+Separate ride attempt 2: Invalid OTP — 1 attempts left
+Separate ride attempt 3: Invalid OTP — 3 failed attempts, ride auto-cancelled
+Ride RIDE-5007 final status=CANCELLED, reason=OTP_FAILED, fee=₹0.00
+
+--- 7. Change Destination Mid-Trip & End Early ---
+Destination changed ride RIDE-5008 actualDistance=9.95 km, total=₹320.18
+Ended early ride RIDE-5009 actualDistance=2.84 km, total=₹33.30
+
+--- 8. UPI Outage -> PAYMENT_PENDING -> Booking Refused -> Retry with Cash ---
+After UPI outage: status=PAYMENT_PENDING, due=₹78.19
+Blocked new booking as expected: Customer CUS-1003 has unpaid ride RIDE-5010 in PAYMENT_PENDING
+Retry with Cash succeeded: status=COMPLETED, captain dues=₹502.61
+
+--- 9. Captain Crosses Rs 500 Dues & Is Skipped on Next Cash Ride ---
+  Skipped CAP-2001 (Senthil Bike): vehicle BIKE != AUTO
+  Skipped CAP-2002 (Mani Bike): vehicle BIKE != AUTO
+  Skipped CAP-2003 (Murugan Auto): blocked for cash rides (owes ₹502.61)
+  Skipped CAP-2005 (Ramesh CabEco Short): vehicle CAB_ECONOMY != AUTO
+  Skipped CAP-2006 (Suresh CabEco): vehicle CAB_ECONOMY != AUTO
+  Skipped CAP-2007 (Bala CabEco KYC): KYC pending
+  Skipped CAP-2008 (Vikram CabPrem): vehicle CAB_PREMIUM != AUTO
+  Skipped CAP-2009 (Ajith CabPrem): vehicle CAB_PREMIUM != AUTO
+  Offered CAP-2004 (Velu Auto, 6.03 km away) -> ACCEPTED (ETA 12:48, 13 min)
+
+--- 10. Night Ride at 11:30 PM with FIRSTRIDE Coupon ---
+Night Receipt:
+  Distance / Time   : 24.00 km, 36 min (wait 0 min, surge 1.0x)
+  Fare before surge : ₹439.95
+  Waiting charge    : ₹0.00
+  Surge charge      : ₹0.00
+  Night charge      : ₹87.99
+  Trip fare         : ₹527.94
+  Coupon (FIRSTRIDE)  : -₹50.00
+  Subtotal          : ₹477.94
+  GST (5%)          : ₹23.90
+  TOTAL             : ₹501.84
+
+--- 11. Ratings, Leaderboard & Flagged Captains ---
+Captain Leaderboard:
+  CAP-2001 Senthil Bike         | avg=5.00 (1 ratings) | status=AVAILABLE
+  CAP-2008 Vikram CabPrem       | avg=5.00 (1 ratings) | status=AVAILABLE
+  CAP-2006 Suresh CabEco        | avg=4.67 (3 ratings) | status=AVAILABLE
+  CAP-2004 Velu Auto            | avg=4.50 (2 ratings) | status=AVAILABLE
+  CAP-2003 Murugan Auto         | avg=4.00 (1 ratings) | status=AVAILABLE
+  CAP-2002 Mani Bike            | avg=3.20 (5 ratings) | status=AVAILABLE
+  CAP-2005 Ramesh CabEco Short  | avg=0.00 (0 ratings) | status=AVAILABLE
+  CAP-2007 Bala CabEco KYC      | avg=0.00 (0 ratings) | status=KYC_PENDING
+  CAP-2009 Ajith CabPrem        | avg=0.00 (0 ratings) | status=AVAILABLE
+Flagged Captains (< 4.0 avg with >= 5 ratings):
+  FLAGGED: CAP-2002 Mani Bike avg=3.2 (5 ratings)
+
+--- 12. End-of-Day Earnings Report ---
+=== END-OF-DAY EARNINGS REPORT ===
+  CAP-2001 Senthil Bike     (Bike       ) | rides=1 | earned=₹49.36     | cash=₹0.00      | duesOwed=₹0.00     | accept=100.0% | rating=5.00
+  CAP-2002 Mani Bike        (Bike       ) | rides=1 | earned=₹25.37     | cash=₹33.30     | duesOwed=₹7.93     | accept=100.0% | rating=3.20
+  CAP-2003 Murugan Auto     (Auto       ) | rides=1 | earned=₹59.58     | cash=₹78.19     | duesOwed=₹502.61   | accept=100.0% | rating=4.00
+  CAP-2004 Velu Auto        (Auto       ) | rides=2 | earned=₹199.27    | cash=₹261.54    | duesOwed=₹62.27    | accept=100.0% | rating=4.50
+  CAP-2005 Ramesh CabEco Short (Cab Economy) | rides=0 | earned=₹0.00      | cash=₹0.00      | duesOwed=₹0.00     | accept=0.0% | rating=0.00
+  CAP-2006 Suresh CabEco    (Cab Economy) | rides=3 | earned=₹1,194.10  | cash=₹398.85    | duesOwed=₹94.96    | accept=100.0% | rating=4.67
+  CAP-2007 Bala CabEco KYC  (Cab Economy) | rides=0 | earned=₹0.00      | cash=₹0.00      | duesOwed=₹0.00     | accept=0.0% | rating=0.00
+  CAP-2008 Vikram CabPrem   (Cab Premium) | rides=1 | earned=₹243.94    | cash=₹0.00      | duesOwed=₹0.00     | accept=100.0% | rating=5.00
+  CAP-2009 Ajith CabPrem    (Cab Premium) | rides=0 | earned=₹0.00      | cash=₹0.00      | duesOwed=₹0.00     | accept=0.0% | rating=0.00
+----------------------------------
+  Total paid by customers : ₹2,325.26
+  Captain earnings        : ₹1,771.62
+  Platform commission     : ₹442.91
+  GST collected           : ₹110.73
+  Cash collected          : ₹771.88
+  Digital collected       : ₹1,553.38
+  Books balanced          : YES
+Total notifications logged: 207

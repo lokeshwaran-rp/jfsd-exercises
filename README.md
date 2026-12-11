@@ -24,13 +24,26 @@ Java_FSD_Exercise/
 │   │   ├── main/
 │   │   └── test/
 │   └── Employee-Management-Guide.html
-└── Approval_workflow/
-    ├── pom.xml
-    ├── mvnw / mvnw.cmd
-    ├── src/
-    │   ├── main/
-    │   └── test/
-    └── Approval-Workflow-Guide.html
+├── Approval_workflow/
+│   ├── pom.xml
+│   ├── mvnw / mvnw.cmd
+│   ├── src/
+│   │   ├── main/
+│   │   └── test/
+│   └── Approval-Workflow-Guide.html
+├── approval-workflow-httponly-cookie-csrf/
+│   ├── pom.xml
+│   ├── mvnw / mvnw.cmd
+│   ├── docker-compose.yml
+│   ├── sample-data/
+│   └── src/
+│       └── main/
+└── chennai-ride-app/
+    ├── build.bat / build.sh
+    ├── README.md
+    ├── output.txt
+    └── src/
+        └── com/ridehailing/
 ```
 
 ## Quick Start
@@ -71,3 +84,19 @@ cd Approval_workflow
 - Sample Extended JSON files: `src/main/resources/sample-data/users.json` (7 docs) and `src/main/resources/sample-data/requests.json` (13 docs) — auto-seeded if collections are empty
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - Base Paths: `/api/users`, `/api/requests`
+
+### 5. Approval Workflow API with HttpOnly Cookie Auth & CSRF (`approval-workflow-httponly-cookie-csrf`)
+```powershell
+cd approval-workflow-httponly-cookie-csrf
+.\mvnw.cmd spring-boot:run
+```
+- MongoDB Database: `${MONGODB_URI:mongodb://localhost:27017/approval_flow_db}` (`users`, `requests`)
+- Auth: Spring Security stateful-less JWT stored in `HttpOnly` cookie (`AUTH_TOKEN`) + CSRF cookie `XSRF-TOKEN` / header `X-XSRF-TOKEN` (`springdoc.swagger-ui.csrf.enabled=true`)
+- Endpoints: `/api/auth/**`, `/api/users/**`, `/api/requests/**`, Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+
+### 6. Chennai Ride App (`chennai-ride-app`) — Core Java 17 OOPs Engine
+```powershell
+cd chennai-ride-app
+.\build.bat
+```
+- Zero external libraries, deterministic `SimulatedClock` & seeded `Random`, `BigDecimal` `Money`, 28 automated checks (`SelfCheck`) + 12 simulated-day scenarios (`ChennaiRideApp`), plus `--interactive` mode (`ConsoleMenu`).
