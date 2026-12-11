@@ -5,26 +5,26 @@ Completed submission for Stage 2 (MongoDB) and Stage 3 (Spring Boot Foundations 
 ## Repository Structure
 
 ```text
-Java FSD Exercise/
+Java_FSD_Exercise/
 ├── .gitignore
 ├── README.md
 ├── 00-MongoDB-Exercises/
 │   └── MongoDB-Exercises.md
-├── 01-Spring-Boot-User-Management/
+├── User_management/
 │   ├── pom.xml
 │   ├── mvnw / mvnw.cmd
 │   ├── src/
 │   │   ├── main/
 │   │   └── test/
 │   └── User-Management-Guide.html
-├── 02-Spring-Boot-Employee-Management/
+├── Employee_management/
 │   ├── pom.xml
 │   ├── mvnw / mvnw.cmd
 │   ├── src/
 │   │   ├── main/
 │   │   └── test/
 │   └── Employee-Management-Guide.html
-└── 03-Spring-Boot-Approval-Workflow/
+└── Approval_workflow/
     ├── pom.xml
     ├── mvnw / mvnw.cmd
     ├── src/
@@ -41,9 +41,9 @@ Java FSD Exercise/
 - Covers **Approval Workflow** (`practice.md` E1–E15) and **Bank Database** (`MongoDB_Practice_Guide.pdf` CRUD Q8–Q31, Aggregations 1–8, Indexing Q32–Q47).
 - Verified against local **MongoDB 9.0.8** (`127.0.0.1:27017`).
 
-### 2. User Management API (`01-Spring-Boot-User-Management`) — Spring Data MongoDB
+### 2. User Management API (`User_management`) — Spring Data MongoDB
 ```powershell
-cd 01-Spring-Boot-User-Management
+cd User_management
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
@@ -51,9 +51,9 @@ cd 01-Spring-Boot-User-Management
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - Base Path: `/api/users`
 
-### 3. Employee Management API (`02-Spring-Boot-Employee-Management`) — Spring Data MongoDB
+### 3. Employee Management API (`Employee_management`) — Spring Data MongoDB
 ```powershell
-cd 02-Spring-Boot-Employee-Management
+cd Employee_management
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
@@ -61,9 +61,9 @@ cd 02-Spring-Boot-Employee-Management
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - Base Path: `/api/employees`
 
-### 4. Approval Workflow API (`03-Spring-Boot-Approval-Workflow`) — Two MongoDB Collections
+### 4. Approval Workflow API (`Approval_workflow`) — Two MongoDB Collections
 ```powershell
-cd 03-Spring-Boot-Approval-Workflow
+cd Approval_workflow
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
