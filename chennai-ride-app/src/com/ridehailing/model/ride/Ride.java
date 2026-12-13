@@ -18,7 +18,7 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * Ride aggregate managing its guarded lifecycle. Has NO setStatus() method.
+ * Ride aggregate managing its guarded lifecycle strictly through explicit domain transition methods.
  */
 public class Ride {
 

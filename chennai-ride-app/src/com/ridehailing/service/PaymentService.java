@@ -6,7 +6,7 @@ import com.ridehailing.model.payment.Payable;
 import com.ridehailing.model.payment.PaymentStatus;
 
 /**
- * Processes payments via dynamic dispatch on Payable. Never checks concrete payment classes with instanceof.
+ * Processes payments purely via polymorphic dispatch on {@link Payable}.
  */
 public class PaymentService {
 
